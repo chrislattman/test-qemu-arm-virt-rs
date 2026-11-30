@@ -1,16 +1,19 @@
 # no_std Rust example for QEMU ARM "virt" machine with Cortex-A53 processor
 
+## Prerequisites
+
 Run `sudo apt install qemu-system-arm gdb-multiarch`
 
-Build and run (the QEMU commands live in `.cargo/config.toml`):
+## Build and run
 
 ```
-cargo qemu        # release build; in another shell: telnet localhost 5678
+cargo qemu        # release build; connect with `telnet localhost 5678`
 cargo qemu-debug  # debug build; QEMU halts and waits for GDB on localhost:1234
 ```
 
-Notes:
+Both are aliases in `.cargo/config.toml`, which also holds the QEMU command (in the `runner` and again in the `qemu-debug` alias).
 
-- The `-softfloat` target keeps the compiler from using the FP/SIMD registers, like `-mgeneral-regs-only` in C. The FPU is disabled at EL1, and `irq_entry` doesn't save those registers
-- Serial output is lost until a telnet client connects; change `wait=off` to `wait=on` in `.cargo/config.toml` to make QEMU wait for the connection before starting
-- The ELF is passed straight to `-kernel`, so QEMU loads it at its linked address (0x40080000, after the device tree at the RAM base) and jumps to `_start`
+## Notes
+
+- The `-softfloat` target keeps the compiler from using the FP/SIMD registers. The FPU is disabled at EL1, and `irq_entry` doesn't save those registers
+- The ELF is passed straight to `-kernel`, so QEMU loads it at its linked address (0x40080000) and jumps to `_start`
